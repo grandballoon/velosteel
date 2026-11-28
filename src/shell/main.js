@@ -173,6 +173,11 @@ function initWsMidi() {
     onStatus: (msg) => {
       setStatus(msg);
     },
+    onUnavailable: () => {
+      // No MIDI server (e.g. GitHub Pages) — fall back to Web Audio
+      outputMode = "audio";
+      setStatus("Web Audio (no MIDI server)");
+    },
   });
 
   // Default to WebSocket MIDI — it connects to the server which has

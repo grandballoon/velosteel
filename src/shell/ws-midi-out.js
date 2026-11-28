@@ -5,9 +5,10 @@
  * Used when Web MIDI API is unavailable (e.g. Safari on iPad).
  */
 
-export function create({ onOutputs, onStatus }) {
+export function create({ onOutputs, onStatus, onUnavailable }) {
   let ws = null;
   let connected = false;
+  let everConnected = false;
 
   function connect() {
     const proto = location.protocol === "https:" ? "wss:" : "ws:";
@@ -16,6 +17,7 @@ export function create({ onOutputs, onStatus }) {
 
     ws.onopen = () => {
       connected = true;
+      everConnected = true;
       onStatus?.("Connected to MIDI server");
     };
 
@@ -34,10 +36,16 @@ export function create({ onOutputs, onStatus }) {
     };
 
     ws.onclose = () => {
+      const wasConnected = connected;
       connected = false;
-      onStatus?.("MIDI server disconnected");
-      // Auto-reconnect after 2s
-      setTimeout(connect, 2000);
+      if (everConnected) {
+        // Was connected before — server went away, try to reconnect
+        onStatus?.("MIDI server disconnected, reconnecting...");
+        setTimeout(connect, 2000);
+      } else if (!wasConnected) {
+        // Never connected — no server available (e.g. GitHub Pages)
+        onUnavailable?.();
+      }
     };
 
     ws.onerror = () => {
