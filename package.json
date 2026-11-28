@@ -1,0 +1,17 @@
+{
+  "name": "velosteel",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test 'test/*.test.js'"
+  },
+  "dependencies": {
+    "midi": "^2.0.0",
+    "ws": "^8.18.0"
+  },
+  "allowScripts": {
+    "midi@2.0.0": true
+  }
+}
